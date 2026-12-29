@@ -1,6 +1,6 @@
 // エレキギターの弾き方（パワーコード、カッティング用の小さな形、ソロ用の音の場所）。
 // 画面には触らない（tests/electric.test.mjs で検査する）。弦の並びは theory.js と同じ 6弦 → 1弦。
-import { NOTES, OPEN_STRINGS, TONES, parse, findBarre } from "./theory.js";
+import { NOTES, OPEN_STRINGS, TONES, parse, findBarre } from "./theory.js?v=351aa26c2be3";
 
 const X = null;
 

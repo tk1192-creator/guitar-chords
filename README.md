@@ -22,4 +22,4 @@
 - 動画は、YouTube とニコニコ動画の公式プレーヤーで再生します。動画の音や映像を取り出すことはありません。
 - コードは自動の解析が元なので、間違いがあります。
 
-<!-- build_web.py が作ったファイル: [".nojekyll", "README.md", "app.js", "chordtext.js", "electric.js", "icon-180.png", "icon-512.png", "icon.svg", "index.html", "lead.js", "links.js", "manifest.webmanifest", "neck.js", "nico.js", "score.js", "songle.js", "store.js", "style.css", "theory.js", "video.js"] -->
+<!-- build_web.py が作ったファイル: [".nojekyll", "README.md", "app.js", "chordtext.js", "electric.js", "icon-180.png", "icon-512.png", "icon.svg", "index.html", "lead.js", "links.js", "manifest.webmanifest", "neck.js", "nico.js", "score.js", "songle.js", "store.js", "style.css", "theory.js", "update.js", "video.js"] -->

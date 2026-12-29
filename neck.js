@@ -1,5 +1,5 @@
 // 指板の図。上が 1弦（細い）、左がヘッド側。日本のコードブックや TAB 譜と同じ向き。
-import { FINGERS } from "./theory.js";
+import { FINGERS } from "./theory.js?v=351aa26c2be3";
 
 const NS = "http://www.w3.org/2000/svg";
 const LEFT = 104, FRET_W = 104, GAP = 34, TOP = 20, COUNT = 5;

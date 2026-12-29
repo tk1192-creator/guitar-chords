@@ -1,7 +1,7 @@
 // リードギターのフレーズを、コード進行に合わせて自動で作る（1 音ずつのフレーズ、2 音の和音、アルペジオ）。
 // 原曲のフレーズではない。画面には触らない（tests/lead.test.mjs で検査する）。弦の並びは theory.js と同じ 6弦 → 1弦。
-import { OPEN_STRINGS, TONES, parse, findBarre } from "./theory.js";
-import { plan, scaleOf } from "./electric.js";
+import { OPEN_STRINGS, TONES, parse, findBarre } from "./theory.js?v=351aa26c2be3";
+import { plan, scaleOf } from "./electric.js?v=351aa26c2be3";
 
 export const LEADS = ["phrase", "double", "arpeggio"];
 

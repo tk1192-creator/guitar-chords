@@ -1,14 +1,15 @@
-import * as T from "./theory.js";
-import * as E from "./electric.js";
-import { lead, LEADS } from "./lead.js";
-import { neck, scaleNeck, leadNeck, describe } from "./neck.js";
-import { score, tabRow } from "./score.js";
-import { WEB, api } from "./store.js";
-import { parseLink, isNico, siteOf, pageOf, embedOf } from "./links.js";
-import { NicoVideo } from "./nico.js";
-import * as C from "./chordtext.js";
-import { Video } from "./video.js";
-import { findVideos, lookUp } from "./songle.js";
+import * as T from "./theory.js?v=351aa26c2be3";
+import * as E from "./electric.js?v=351aa26c2be3";
+import { lead, LEADS } from "./lead.js?v=351aa26c2be3";
+import { neck, scaleNeck, leadNeck, describe } from "./neck.js?v=351aa26c2be3";
+import { score, tabRow } from "./score.js?v=351aa26c2be3";
+import { WEB, api } from "./store.js?v=351aa26c2be3";
+import { parseLink, isNico, siteOf, pageOf, embedOf } from "./links.js?v=351aa26c2be3";
+import { NicoVideo } from "./nico.js?v=351aa26c2be3";
+import * as C from "./chordtext.js?v=351aa26c2be3";
+import { Video } from "./video.js?v=351aa26c2be3";
+import { findVideos, lookUp } from "./songle.js?v=351aa26c2be3";
+import { findUpdate, update as switchVersion } from "./update.js?v=351aa26c2be3";
 
 const $ = (id) => document.getElementById(id);
 const audio = $("audio");
@@ -59,15 +60,46 @@ const openFile = (file) => open(async () => {
 const openFromLibrary = (id) => open(async () => (
   { ...await api("POST", `/api/library/${id}/open`), src: () => `/api/library/${id}/audio` }));
 
-/** ツールを更新した後、前から開いたままの画面を使い続けると一部が動かない。気づけるように知らせる */
+const NEWER = "新しいバージョンがあります。「更新」を押すと切り替わります。曲の記録は残ります。";
+$("update-text").textContent = NEWER;
+let newer = "", putOff = "", checked = 0, updating = false; // newer は見つけた新しい版、putOff は「あとで」を押した版
+const UPDATED = "guitar-chords:updated"; // 切り替えた直後の画面に、そのことを出すための目印
+/** 新しい版が出ていれば知らせる。画面に戻るたびに呼ばれるので、調べるのは 1分に 1回まで */
 async function checkVersion() {
-  if (WEB) return;
-  try {
-    const r = await api("GET", "/api/ping");
-    $("old-url").textContent = `${location.origin}/`;
-    $("old-version").hidden = Boolean(r.latest);
-  } catch { /* つながらないときは、検索欄の下に理由が出る */ }
+  if (Date.now() - checked < 60000) return;
+  checked = Date.now();
+  newer = await findUpdate() || newer;
+  showUpdate();
 }
+/** 弾いている間と、動画に合わせて叩いている間は出さない */
+function showUpdate() {
+  if (updating) return;
+  $("update").hidden = !newer || newer === putOff || !media.paused || Boolean(syncing);
+  if ($("update").hidden) $("update-text").textContent = NEWER;
+}
+$("update-later").onclick = () => { putOff = newer; showUpdate(); };
+$("update-go").onclick = async () => {
+  await flushSave();
+  if (song && $("saved").className === "bad") {
+    $("update-text").textContent = "直した内容をまだ保存できていないので、更新を止めました。保存できてから、もう一度押してください。";
+    return;
+  }
+  updating = true;
+  $("update-go").hidden = $("update-later").hidden = true;
+  $("update-text").textContent = WEB ? "更新しています…" : "更新しています。30秒ほどかかることがあります…";
+  try { sessionStorage[UPDATED] = "1"; } catch { /* 切り替わった知らせが出ないだけ */ }
+  try {
+    await switchVersion();
+  } catch (e) {
+    updating = false;
+    try { delete sessionStorage[UPDATED]; } catch { /* 同じ */ }
+    $("update-go").hidden = $("update-later").hidden = false;
+    $("update-text").textContent = WEB ? "更新できませんでした。インターネットにつながっているか確かめて、もう一度押してください。"
+      : `更新できませんでした。${e.message} 直らないときは、このタブと「${location.origin}/」と書かれた黒い画面を閉じて、start.bat を開き直してください。`;
+  }
+};
+addEventListener("focus", checkVersion);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(); });
 
 function showStart() {
   checkVersion();
@@ -614,9 +646,14 @@ function toggle() {
   const asked = media;
   media.play()?.catch(() => {});
   // iPhone では、最初の 1 回だけ、動画の中のボタンでないと再生が始まらないことがある。再生できない理由が出ているときは、上書きしない
-  if (song.video) setTimeout(() => { if (media === asked && media.paused && !media.currentTime && $("guide").hidden) guide(PRESS); }, 3000);
+  if (song.video) setTimeout(() => { if (media === asked && media.paused && !media.currentTime && $("guide").hidden) { guide(PRESS); scrollTo(0, 0); } }, 3000); // 動画が見えるところまで戻す
 }
 $("play").onclick = toggle;
+// 幅の狭い画面では、譜面まで送っても残る青い部分に再生ボタンを置く
+const narrow = matchMedia("(max-width: 860px)");
+const placePlay = () => $(narrow.matches ? "now-side" : "controls").prepend($("play"));
+narrow.onchange = placePlay;
+placePlay();
 
 function moveBar(d) {
   if (syncing || !synced()) { media.currentTime = Math.max(0, media.currentTime + 5 * d); return; }
@@ -924,6 +961,7 @@ function tap() {
 }
 
 function showSync() {
+  showUpdate();
   $("sync").hidden = !syncing;
   $("sync-open").hidden = $("nudge").hidden = Boolean(syncing);
   $("nudge").hidden ||= !synced();
@@ -1087,4 +1125,8 @@ $("editor").onclose = () => {
 
 $("howto-neck").append(neck(T.fingering("F"), "F"));
 showStart();
+try {
+  if (sessionStorage[UPDATED]) { $("start-status").textContent = "新しいバージョンになりました"; $("start-status").hidden = false; }
+  delete sessionStorage[UPDATED];
+} catch { /* 知らせが出ないだけ */ }
 $("q").focus();

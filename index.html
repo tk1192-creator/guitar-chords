@@ -6,17 +6,22 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; connect-src 'self' https://widget.songle.jp; media-src 'self' blob:; img-src 'self' data:; frame-src https://www.youtube.com https://embed.nicovideo.jp">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ギターコピー支援ツール</title>
+<meta name="version" content="351aa26c2be3">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#a9cbd6">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=351aa26c2be3">
+<script type="module" src="app.js?v=351aa26c2be3"></script>
 </head>
 <body>
 
-<p id="old-version" role="alert" hidden>この画面は古い版のツールです。このタブと、「<span id="old-url"></span>」と書かれた黒い画面を閉じて、start.bat を開き直してください。</p>
+<section id="update" aria-label="ツールの更新" hidden>
+  <p id="update-text" role="status"></p>
+  <button id="update-go" class="primary">更新</button>
+  <button id="update-later">あとで</button>
+</section>
 <main id="start">
   <div class="start-main">
     <button id="resume" hidden>練習中の曲に戻る</button>
@@ -83,7 +88,7 @@
     <div class="now">
       <div class="chord-head">
         <p class="chord-name" id="now-name"></p>
-        <div id="pulse" aria-hidden="true"></div>
+        <div id="now-side"><div id="pulse" aria-hidden="true"></div></div>
       </div>
       <div id="now-neck"></div>
       <p id="now-text"></p>

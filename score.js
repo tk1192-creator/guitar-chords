@@ -1,6 +1,6 @@
 // 印刷用の楽譜（コード譜と、コード弾き・リードの TAB 譜）。A4 縦、白黒で読める線だけで描く。リードの TAB 譜には画面用もある。
-import { svgEl as el } from "./neck.js";
-import * as T from "./theory.js";
+import { svgEl as el } from "./neck.js?v=351aa26c2be3";
+import * as T from "./theory.js?v=351aa26c2be3";
 
 const INK = "#000";
 const text = (x, y, s, size, more = {}) =>

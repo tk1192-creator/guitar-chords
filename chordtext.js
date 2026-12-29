@@ -1,5 +1,5 @@
 // 利用者が入れたコードの文字を読み取り、叩いたタイミングから拍の時刻を作る。画面には触らない（tests/chordtext.test.mjs で検査する）。
-import { NOTES, TONES, parse, usesFlats } from "./theory.js";
+import { NOTES, TONES, parse, usesFlats } from "./theory.js?v=351aa26c2be3";
 
 const LETTERS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 // 図を出せる 14 種類に当てはまらないものは、響きの近い種類に置きかえる

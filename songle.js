@@ -1,7 +1,7 @@
 // 産総研の音楽解析サービス Songle から、解析済みのコードと拍を受け取る（公式の REST API。非商用、出典の表示が条件）。
 // 送るのは、動画の URL か、探す言葉だけ。https://widget.songle.jp/docs/rest-api/
-import { readChord, guessKey } from "./chordtext.js";
-import { parseLink, isNico, pageOf } from "./links.js";
+import { readChord, guessKey } from "./chordtext.js?v=351aa26c2be3";
+import { parseLink, isNico, pageOf } from "./links.js?v=351aa26c2be3";
 
 async function get(path, params) {
   let r;
