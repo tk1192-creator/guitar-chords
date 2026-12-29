@@ -1,0 +1,14 @@
+{
+  "name": "ギターコピー支援ツール",
+  "short_name": "ギターコピー",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#a9cbd6",
+  "background_color": "#f3f8fa",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- server.py が付ける Content-Security-Policy と同じ内容（frame-ancestors はここでは効かない）。片方を変えたら、もう片方も変える -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/; connect-src 'self' https://widget.songle.jp; media-src 'self' blob:; img-src 'self' data:; frame-src https://www.youtube.com https://embed.nicovideo.jp">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ギターコピー支援ツール</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a9cbd6">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<p id="old-version" role="alert" hidden>この画面は古い版のツールです。このタブと、「<span id="old-url"></span>」と書かれた黒い画面を閉じて、start.bat を開き直してください。</p>
+<main id="start">
+  <div class="start-main">
+    <button id="resume" hidden>練習中の曲に戻る</button>
+    <h1>弾きたい曲を選ぶと、コードと押さえる場所が出ます</h1>
+    <p id="start-status" role="status" hidden></p>
+    <p id="start-error" class="error" role="alert" hidden></p>
+    <div id="chooser">
+      <label for="q">曲名か歌手名、または動画の URL（YouTube、ニコニコ動画、Songle）</label>
+      <input type="search" id="q" autocomplete="off" spellcheck="false" maxlength="2000">
+      <p id="found" role="status"></p>
+      <ul id="results" class="songs"></ul>
+      <section id="youtube" aria-label="動画" hidden>
+        <p class="yt-buttons"><button id="yt-open" class="primary">前のコードで練習する</button> <button id="yt-find"></button> <button id="yt-type">自分でコードを入れる</button></p>
+        <div id="yt-player"></div>
+        <p><span id="yt-speed">ゆっくり再生するときは、動画の歯車のボタンから「再生速度」を選びます。</span><a id="yt-watch" target="_blank" rel="noopener noreferrer"></a></p>
+        <p>動画の枠に「再生できません」や「年齢制限」と出たら、その動画はここでは再生できません。上のリンクから開いてください。</p>
+        <p class="hint">「コードを調べて」を押すと、動画の URL を産総研の音楽解析サービス <a href="https://songle.jp/" target="_blank" rel="noopener">Songle</a> に送り、解析済みのコードを受け取ります（<a href="https://api.songle.jp/terms_of_use.pdf" target="_blank" rel="noopener">利用規約</a>）。</p>
+      </section>
+      <div id="outside" hidden>
+        <h2 id="outside-head">この PC にない曲を探す</h2>
+        <button id="web-go" class="primary">コード付きの動画を探す</button>
+        <p class="hint">押すと、入れた言葉を産総研の音楽解析サービス <a href="https://songle.jp/" target="_blank" rel="noopener">Songle</a> に送って探します（<a href="https://api.songle.jp/terms_of_use.pdf" target="_blank" rel="noopener">利用規約</a>）。</p>
+        <p id="web-note" role="status" hidden></p>
+        <ul id="web" class="songs"></ul>
+        <p class="hint">ほかのサイトで検索する。<span data-pc>買った曲は、ダウンロードすると上の一覧に出てきます。</span></p>
+        <p id="outside-links"></p>
+      </div>
+      <div class="start-tools" data-pc>
+        <button id="pick">曲のファイルを直接選ぶ</button>
+        <span class="hint">ここにファイルを落としても始められます。</span>
+      </div>
+      <details id="places" data-pc>
+        <summary>曲を探す場所</summary>
+        <ul id="folders"></ul>
+        <button id="add-folder">フォルダーを追加</button>
+        <button id="rescan">もう一度調べる</button>
+      </details>
+    </div>
+  </div>
+  <section class="howto">
+    <h2>指板の図の見方</h2>
+    <div id="howto-neck"></div>
+    <ul>
+      <li>ギターを構えて、上からのぞき込んだときの向きです。左がヘッド側、一番上が一番細い 1弦です。</li>
+      <li>丸の数字は指の番号です。1 人さし指、2 中指、3 薬指、4 小指。</li>
+      <li>○ は押さえずに鳴らす弦、× は鳴らさない弦です。</li>
+      <li>縦に長い丸は、1 本の指でまとめて押さえます（セーハ）。</li>
+    </ul>
+  </section>
+</main>
+<input type="file" id="file" accept="audio/*,video/mp4,.m4a,.flac,.ogg,.opus,.wma,.aac" hidden>
+
+<div id="player" hidden>
+  <header>
+    <h1 id="title"></h1>
+    <p id="facts"></p>
+    <a id="credit" target="_blank" rel="noopener" hidden>コードの解析：Songle（産総研）</a>
+    <span id="saved" role="status"></span>
+    <button id="reopen">別の曲を開く</button>
+  </header>
+
+  <section id="stage" aria-label="いまのコード">
+    <div id="video-box"></div>
+    <div class="now">
+      <div class="chord-head">
+        <p class="chord-name" id="now-name"></p>
+        <div id="pulse" aria-hidden="true"></div>
+      </div>
+      <div id="now-neck"></div>
+      <p id="now-text"></p>
+    </div>
+    <div class="next">
+      <div class="chord-head">
+        <p class="chord-name" id="next-name"></p>
+        <p id="countdown"></p>
+      </div>
+      <div id="next-neck"></div>
+    </div>
+  </section>
+
+  <section id="sync" aria-label="タイミングを合わせる" hidden>
+    <button id="tap" class="primary"></button>
+    <p id="sync-text" role="status"></p>
+    <button id="sync-redo">最初からやり直す</button>
+    <button id="sync-cancel">元に戻す</button>
+    <button id="sync-done">終わる</button>
+  </section>
+
+  <section id="controls" aria-label="再生の操作">
+    <button id="play" class="primary">再生</button>
+    <button id="back" title="1小節もどる（←）">1小節もどる</button>
+    <span id="time"></span>
+    <input type="range" id="seek" min="0" step="0.1" value="0" aria-label="再生位置">
+    <div class="group" id="speeds" role="group" aria-label="速さ"><span>速さ</span></div>
+    <button id="loop" aria-pressed="false">くり返す範囲を選ぶ</button>
+    <div class="group gear" id="guitars" role="group" aria-label="ギターの種類"><button data-v="acoustic">アコギ</button><button data-v="electric">エレキ</button></div>
+    <label class="group gear" id="style-label">弾き方 <select id="style">
+      <option value="power">パワーコード</option>
+      <option value="small">カッティング</option>
+      <option value="solo">ソロ・アドリブ</option>
+      <option value="lead">リード</option>
+    </select></label>
+    <label class="group gear" id="lead-label">リードの種類 <select id="lead"></select></label>
+    <label class="group gear" id="busy-label">音の数 <select id="busy">
+      <option value="0">やさしい（1拍に1音）</option>
+      <option value="1">ふつう（1拍に2音まで）</option>
+    </select></label>
+    <label class="group gear" id="tuning-label" title="半音下げの曲を、原曲と同じ形で弾けるようにします。ギターの弦も、全部を半音ずつ低く合わせてください">チューニング <select id="tuning">
+      <option value="0">ふつう</option>
+      <option value="-1">半音下げ</option>
+    </select></label>
+    <label class="group gear" id="capo-label" title="カポタスト：弦をまとめて押さえる道具。付ける位置を選ぶと、コード名と図がそれに合わせて変わります">カポ <select id="capo"></select></label>
+    <button id="capo-tip" class="gear" hidden></button>
+    <button id="easy" class="gear" aria-pressed="false" title="7 や sus4 などを基本のメジャー・マイナーに置きかえ、難しいセーハは細い4本の弦だけの形にします">やさしいコード</button>
+  </section>
+
+  <p id="guide" role="status" hidden></p>
+  <audio id="audio"></audio>
+
+  <div id="sheet-area">
+    <div class="sheet-tools">
+      <button id="edit" aria-pressed="false">コードを直す</button>
+      <button id="undo" disabled>1つ前に戻す</button>
+      <button id="reset" hidden>最初の判定に戻す</button>
+      <span class="group" id="video-tools" hidden>
+        <button id="sync-open">タイミングを合わせる</button>
+        <span class="group" id="nudge" role="group" aria-label="表示のずれを直す"><span>表示を</span><button id="nudge-early">早く</button><button id="nudge-late">遅く</button></span>
+      </span>
+      <button id="print">楽譜を印刷</button>
+      <span class="hint" id="no-print" hidden>Songle から受け取ったコードは、規約により印刷できません</span>
+    </div>
+    <div id="sheet"></div>
+    <section id="used">
+      <h2>この曲で使うコード</h2>
+      <p class="hint" id="used-hint"></p>
+      <div id="used-list"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="editor" aria-labelledby="ed-title">
+  <form method="dialog">
+    <h2 id="ed-title">コードを直す</h2>
+    <p id="ed-note" class="hint"></p>
+    <div class="keys" id="ed-roots" role="group" aria-label="ルート（コードの最初の文字）"></div>
+    <div class="keys" id="ed-types" role="group" aria-label="種類"></div>
+    <div class="ed-preview"><p class="chord-name" id="ed-name"></p><div id="ed-neck"></div></div>
+    <fieldset>
+      <legend>直す範囲</legend>
+      <label><input type="radio" name="range" value="run" checked> <span id="ed-run"></span></label>
+      <label><input type="radio" name="range" value="beat"> この拍だけ</label>
+    </fieldset>
+    <div class="ed-actions">
+      <button value="bar" id="ed-bar">この拍を小節の頭にする</button>
+      <span class="spacer"></span>
+      <button value="cancel">やめる</button>
+      <button value="ok" class="primary" id="ed-ok">このコードに直す</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="entry" aria-labelledby="en-head">
+  <form method="dialog">
+    <h2 id="en-head">動画のコードを入れる</h2>
+    <label for="en-title">曲名 <span class="hint">空のままなら、動画の題名になります</span></label>
+    <input id="en-title" autocomplete="off" maxlength="200">
+    <p><a id="en-find" target="_blank" rel="noopener noreferrer" hidden>この曲のコード譜を U-FRET で探す</a></p>
+    <label for="en-text">コード <span class="hint">弾く順に、空白か改行で区切って入れます</span></label>
+    <textarea id="en-text" maxlength="20000" spellcheck="false" autocapitalize="off"></textarea>
+    <p id="en-check" role="status"></p>
+    <label>コード1つの長さ <select id="en-beats">
+      <option value="4,4">1小節（4拍子）</option>
+      <option value="4,2">半小節（4拍子の2拍）</option>
+      <option value="3,3">1小節（3拍子）</option>
+    </select></label>
+    <details>
+      <summary>書き方の例</summary>
+      <dl>
+        <dt>G D Em C</dt><dd>4つのコードを順に弾く</dd>
+        <dt>G D Em C ×2</dt><dd>その行を2回くり返す</dd>
+        <dt>| G D | Em | C |</dt><dd>「|」の間が1小節。1小節に2つのコードがあるとき</dd>
+        <dt>N.C.</dt><dd>コードを弾かない所</dd>
+      </dl>
+    </details>
+    <div class="ed-actions">
+      <span class="spacer"></span>
+      <button value="cancel" formnovalidate>やめる</button>
+      <button value="ok" class="primary" id="en-go">このコードで練習する</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="printer" aria-labelledby="pr-title">
+  <div class="pr-head">
+    <h2 id="pr-title">楽譜を印刷</h2>
+    <label>内容 <select id="pr-kind">
+      <option value="tab">コード譜と TAB 譜</option>
+      <option value="chords">コード譜だけ（紙が少なくて済む）</option>
+    </select></label>
+    <label id="pr-pattern-label">弾き方 <select id="pr-pattern">
+      <option value="simple">1拍に1回鳴らす（はじめて向け）</option>
+      <option value="eight">8ビートの基本</option>
+      <option value="rock">8分で刻む（ロックの基本。全部下向き）</option>
+    </select></label>
+    <label id="pr-range-label">範囲 <select id="pr-range">
+      <option value="all">曲全体</option>
+      <option value="loop">くり返しの範囲だけ</option>
+    </select></label>
+  </div>
+  <div id="preview" tabindex="0" aria-label="印刷する内容"></div>
+  <div class="ed-actions">
+    <p class="hint" data-pc>PDF にするときは、次の画面の「送信先」で「PDF に保存」を選びます。</p>
+    <span class="spacer"></span>
+    <button id="pr-close">閉じる</button>
+    <button id="pr-go" class="primary">印刷・PDF にする</button>
+  </div>
+</dialog>
+<div id="paper" aria-hidden="true"></div>
+</body>
+</html>

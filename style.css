@@ -1,0 +1,240 @@
+/* 色はギターの素材から：水色の塗装、ローズウッドの指板、パールの目印、赤のピックガード */
+:root {
+  --paint: #a9cbd6; --sheet: #f3f8fa; --line: #b9ced6; --ink: #17262e; --soft: #46606c;
+  --wood: #4b2e27; --pearl: #f4f1e8; --red: #c0321b; --loop: #f0d27a;
+  --name: Bahnschrift, "DIN Alternate", "Arial Narrow", sans-serif;
+  color: var(--ink); background: var(--sheet);
+  font: 16px/1.6 "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, p, ul { margin: 0; }
+button, select { font: inherit; color: inherit; touch-action: manipulation; } /* 続けて叩いたときに、画面が拡大されないように */
+button, select { background: #fff; border: 1px solid #8aa9b5; border-radius: 6px; padding: 5px 13px; min-height: 38px; cursor: pointer; white-space: nowrap; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:disabled { color: #7f939c; cursor: default; }
+button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.primary { background: var(--red); color: #fff; border-color: var(--red); font-weight: 700; }
+:focus-visible { outline: 3px solid #1b62c4; outline-offset: 2px; }
+.hint { color: var(--soft); font-size: 14px; }
+.error { background: #fff; border-left: 5px solid var(--red); padding: 10px 14px; }
+.chord-name { font-family: var(--name); font-weight: 600; line-height: 1; white-space: nowrap; }
+svg.neck { display: block; width: 100%; height: auto; }
+
+#old-version { background: var(--red); color: #fff; font-weight: 700; padding: 12px 24px; }
+
+/* 最初の画面 */
+#start { min-height: 100vh; background: var(--paint); display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.1fr); gap: 56px; align-items: center; padding: 40px max(32px, calc((100vw - 1180px) / 2)); }
+#start.drop { box-shadow: inset 0 0 0 8px var(--red); }
+#start h1 { font-size: 30px; line-height: 1.45; margin-bottom: 24px; text-wrap: balance; word-break: auto-phrase; }
+#chooser label { font-weight: 700; }
+#q { display: block; width: 100%; font: inherit; font-size: 22px; padding: 11px 15px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: inherit; margin-top: 4px; }
+#found { margin-top: 10px; font-size: 14px; }
+.songs { list-style: none; padding: 0; margin-top: 4px; max-height: 34vh; overflow-y: auto; background: var(--sheet); border-radius: 6px; }
+.songs button { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto; gap: 0 12px; width: 100%; padding: 9px 15px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.songs button:hover { background: #fff; }
+.songs button:focus-visible { outline: 3px solid #1b62c4; outline-offset: -3px; }
+.songs b, .songs small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.songs small { color: var(--soft); font-size: 14px; grid-column: 1; }
+.songs span { grid-area: 1 / 2; font-variant-numeric: tabular-nums; }
+#youtube { margin-top: 6px; }
+#yt-player { aspect-ratio: 16 / 9; min-height: 200px; background: #000; margin-bottom: 10px; }
+#yt-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.yt-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+#yt-watch { font-weight: 700; }
+#youtube a, #outside a, #credit { color: inherit; }
+#youtube .hint { margin-top: 6px; }
+#outside { margin-top: 20px; }
+#outside h2 { font-size: 16px; margin-bottom: 6px; }
+#outside .hint { margin-top: 6px; }
+#web-note { margin-top: 8px; font-size: 14px; font-weight: 700; }
+#outside-links a { display: inline-block; margin: 2px 18px 0 0; font-weight: 700; }
+#credit { font-size: 14px; white-space: nowrap; }
+.start-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 24px; }
+#places { margin-top: 16px; }
+#places summary { cursor: pointer; }
+#folders { list-style: none; padding: 0; margin: 6px 0 10px; }
+#folders li { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+#folders li span { overflow-wrap: anywhere; }
+#resume { margin-bottom: 22px; }
+#start .hint { color: #25404c; }
+#start-status { margin-bottom: 20px; font-weight: 700; font-size: 18px; }
+#start .error { margin-bottom: 20px; }
+.howto h2 { font-size: 18px; margin-bottom: 10px; }
+.howto ul { padding-left: 1.2em; margin-top: 14px; }
+.howto li { margin-top: 5px; }
+
+/* 練習の画面 */
+#player { height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 20px; padding: 8px 24px; background: var(--paint); }
+header h1 { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#facts { white-space: nowrap; }
+#saved { margin-left: auto; font-size: 14px; white-space: nowrap; }
+#saved.bad { color: #fff; background: var(--red); padding: 2px 10px; }
+#reopen { white-space: nowrap; }
+#video-box { display: none; aspect-ratio: 16 / 9; min-height: 200px; background: #000; }
+#video-box iframe { display: block; width: 100%; height: 100%; border: 0; }
+.with-video #video-box { display: block; }
+#stage { background: var(--paint); display: grid; grid-template-columns: 1.75fr 1fr; gap: 40px; padding: 4px 24px 14px; align-items: end; }
+.with-video #stage { grid-template-columns: minmax(356px, 1.15fr) 1.4fr .8fr; gap: 28px; }
+.now, .next { min-width: 0; }
+.chord-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+#now-name { font-size: clamp(56px, 9vh, 92px); }
+#next-name { font-size: 42px; }
+#countdown { font-size: 18px; font-weight: 700; white-space: nowrap; }
+#now-neck svg { max-height: 34vh; }
+#now-text { min-height: 1.6em; margin-top: 6px; font-size: 15px; }
+#pulse { display: flex; gap: 9px; padding-bottom: 8px; }
+#pulse i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--ink); }
+#pulse i.on { background: var(--red); border-color: var(--red); }
+#controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 24px; border-bottom: 1px solid var(--line); background: #fff; }
+#play { min-width: 104px; }
+#time { font-variant-numeric: tabular-nums; }
+#seek { flex: 1 1 140px; min-width: 120px; accent-color: var(--red); }
+.group { display: inline-flex; align-items: center; gap: 5px; }
+.group button { padding: 5px 9px; }
+#capo-tip { border-style: dashed; }
+/* ソロ：図の見方は、低い画面でも消さない */
+.solo #now-text { min-height: 0; }
+/* リード：左にいまのコードで使う場所、右に TAB 譜（いまの小節と次の小節） */
+@media (min-width: 861px) {
+  .lead #stage { grid-template-columns: 1fr 1.25fr; }
+  .lead.with-video #stage { grid-template-columns: minmax(356px, 1.1fr) .9fr 1.25fr; }
+}
+.tab-row { display: block; width: 100%; height: auto; max-width: 760px; background: #fff; }
+.tab-note.on rect { fill: var(--red); }
+.tab-note.on text { fill: #fff; }
+#sync { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 24px; background: var(--loop); }
+#sync p { flex: 1 1 240px; font-weight: 700; }
+#tap { min-width: 250px; min-height: 54px; font-size: 18px; }
+#sync:not([hidden]) ~ #controls :is(#loop, .gear) { display: none; }
+#sync:not([hidden]) ~ #controls #play { background: #fff; color: inherit; border-color: #8aa9b5; }
+#tap.hit { animation: hit .25s; }
+@keyframes hit { from { background: var(--ink); } }
+.beat.target { box-shadow: inset 0 0 0 3px var(--red); }
+#guide { background: var(--loop); padding: 7px 24px; font-weight: 700; }
+#sheet-area { flex: 1; overflow-y: auto; padding: 12px 24px 40px; position: relative; }
+.sheet-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+#sheet { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 10px; max-width: 1500px; }
+.bar { display: flex; border-left: 2px solid var(--ink); min-height: 58px; background: #fff; position: relative; padding-top: 14px; }
+.bar:nth-child(4n), .bar:last-child { border-right: 2px solid var(--ink); }
+.bar.in-loop { background: var(--loop); }
+.bar .no { position: absolute; top: 0; left: 5px; font-size: 11px; color: var(--soft); }
+.beat { all: unset; touch-action: manipulation; flex: 1 1 0; min-width: 0; cursor: pointer; font: 600 23px/1.1 var(--name); padding: 2px 0 12px 5px; white-space: nowrap; position: relative; }
+.beat::after { content: ""; position: absolute; left: 7px; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: #9db5bf; }
+.beat:hover::after { background: var(--ink); }
+.beat.run { background: #f9dcd5; }
+.beat.on::after { background: var(--red); width: 11px; height: 11px; left: 4px; bottom: 2px; }
+.beat .same { color: #8299a4; }
+.editing .beat:hover { box-shadow: inset 0 0 0 2px var(--red); }
+#used { margin-top: 34px; }
+#used h2 { font-size: 18px; }
+#used-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 26px 30px; margin-top: 16px; }
+#used-list .chord-name { font-size: 30px; margin-bottom: 5px; }
+
+/* 直す画面 */
+dialog { border: 0; border-radius: 10px; padding: 22px 26px; width: min(660px, 96vw); color: inherit; }
+dialog::backdrop { background: rgb(23 38 46 / .55); }
+dialog h2 { font-size: 20px; }
+.keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.keys button { font-family: var(--name); font-size: 18px; min-width: 46px; padding: 4px 9px; }
+.ed-preview { display: grid; grid-template-columns: 150px 1fr; align-items: center; margin: 16px 0; min-height: 150px; }
+.ed-preview .chord-name { font-size: 38px; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+legend { font-weight: 700; padding: 0; }
+.ed-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.spacer { flex: 1; }
+
+/* 動画のコードを入れる画面 */
+#entry label { display: block; font-weight: 700; margin-top: 14px; }
+#entry .hint { font-weight: 400; }
+#entry input, #entry textarea { display: block; width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid #8aa9b5; border-radius: 6px; padding: 7px 11px; }
+#entry textarea { height: clamp(110px, 32vh, 300px); font-family: var(--name); font-size: 21px; line-height: 1.5; resize: vertical; }
+#entry a { color: inherit; }
+#en-check { margin-top: 6px; }
+#en-check.bad { color: var(--red); font-weight: 700; }
+#entry summary { cursor: pointer; margin-top: 14px; }
+#entry dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 20px; margin: 6px 0 0; }
+#entry dt { font-family: var(--name); }
+#entry dd { margin: 0; }
+
+/* 印刷する内容の確認と、紙面 */
+#printer { width: min(900px, 96vw); }
+.pr-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 12px; }
+.pr-head h2 { margin-right: auto; }
+#preview { height: 60vh; overflow-y: auto; background: #fff; border: 1px solid var(--line); padding: 26px 32px; }
+#paper { display: none; }
+.score { color: #000; }
+.score h1 { font-size: 24px; line-height: 1.3; }
+.score h2 { font-size: 16px; margin-top: 18px; }
+.score p { font-size: 13px; }
+.score .score-artist { font-size: 15px; }
+.score-name { font-family: var(--name); }
+.score-boxes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 14px; margin: 12px 0 16px; }
+.score-boxes figure { margin: 0; break-inside: avoid; }
+.score-boxes figcaption { font-size: 18px; font-weight: 700; line-height: 1.1; }
+.score svg { display: block; width: 100%; height: auto; }
+.score-row { margin-bottom: 10px; break-inside: avoid; }
+.score .score-note { font-size: 11px; }
+.score p + .score-row { margin-top: 12px; }
+@page { size: A4 portrait; margin: 12mm; }
+@media print {
+  :root { background: #fff; }
+  body > :not(#paper) { display: none !important; }
+  #paper { display: block; }
+}
+
+/* 低い画面（拡大表示のノート PC など）でも、譜面が 2 段は見えるようにする */
+@media (max-height: 700px) and (min-width: 861px) {
+  header { padding: 4px 24px; }
+  #stage { padding-bottom: 8px; }
+  .chord-head { margin-bottom: 4px; }
+  #now-name { font-size: 48px; }
+  #next-name { font-size: 34px; }
+  #now-neck svg { max-height: 27vh; }
+  .with-video:not(.solo) #now-text { display: none; }
+  .solo #now-text { font-size: 13px; line-height: 1.4; margin-top: 2px; }
+  .with-video #stage { grid-template-columns: 356px 1.4fr .9fr; }
+  #sync, #controls { padding-block: 7px; }
+  #tap { min-height: 46px; }
+  .bar { min-height: 52px; }
+}
+
+@media (max-width: 860px) {
+  #start, #stage, .with-video #stage { grid-template-columns: 1fr; }
+  #start { gap: 32px; padding: 28px 20px; }
+  #start h1 { font-size: 26px; }
+  #yt-player { aspect-ratio: auto; height: max(200px, 56vw - 22px); }
+  #player { height: auto; min-height: 100vh; }
+  #player { --video: max(200px, 56vw - 27px); } /* 幅が足りないときに、横へはみ出さないように */
+  #video-box { aspect-ratio: auto; height: var(--video); }
+  #stage { gap: 10px; position: sticky; top: 0; z-index: 2; }
+  .with-video #stage { top: calc(-8px - var(--video)); } /* 譜面まで送ると、動画だけが上に隠れて、コードと図が残る */
+  #player:not(.lead) #next-neck, #player:not(.solo) #now-text { display: none; }
+  /* リード：動画・指板・TAB 譜が 1 画面に入るように、コード名を指板の左に置く */
+  .lead .now { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: center; }
+  .lead .now .chord-head { flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+  .lead #now-name { font-size: 34px; }
+  .lead #pulse { gap: 5px; padding: 0; flex-wrap: wrap; }
+  .lead #pulse i { width: 13px; height: 13px; }
+  .lead .next .chord-head { margin-bottom: 4px; }
+  .lead #next-name { font-size: 22px; }
+  .lead #countdown { font-size: 15px; }
+  #next-name { font-size: 28px; }
+  #sheet-area { overflow: visible; }
+  #sheet { grid-template-columns: repeat(2, 1fr); }
+  .bar:nth-child(2n) { border-right: 2px solid var(--ink); }
+  header { flex-wrap: wrap; gap: 4px 14px; padding: 8px 20px; }
+  header > * { order: 1; }
+  header h1, #reopen { order: 0; }
+  header h1 { flex: 1; min-width: 0; }
+  #saved { white-space: normal; }
+}
+
+/* 横向きの iPhone など、とても低い画面。固定すると動画で画面が埋まるので、全体を普通に送れるようにする */
+@media (max-height: 480px) {
+  #player { height: auto; min-height: 100vh; }
+  #stage { position: static; }
+  #sheet-area { overflow: visible; }
+}
